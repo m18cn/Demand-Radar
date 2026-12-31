@@ -5,10 +5,14 @@ import { Card, CardContent } from '@/components/ui/card'
 import {
   EVIDENCE_LEVEL_LABELS,
   EVIDENCE_SOURCE_LABELS,
+  EVIDENCE_STANCE_LABELS,
   EVIDENCE_TYPE_LABELS,
   RESEARCH_STAGE_LABELS,
 } from '@/lib/constants'
-import { effectiveEvidenceLevel } from '@/lib/evidenceConfidence'
+import {
+  effectiveEvidenceLevel,
+  effectiveEvidenceStance,
+} from '@/lib/evidenceConfidence'
 import { formatDateTime } from '@/lib/format'
 import type { Evidence } from '@/types/evidence'
 
@@ -30,6 +34,7 @@ export function EvidenceCard({
   onDelete,
 }: EvidenceCardProps) {
   const body = evidence.excerpt || evidence.originalContent
+  const stance = effectiveEvidenceStance(evidence)
   return (
     <Card>
       <CardContent className="space-y-2 p-4">
@@ -37,6 +42,9 @@ export function EvidenceCard({
           <div className="min-w-0">
             <p className="font-medium leading-snug">{evidence.title}</p>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+              <Badge variant={stance === 'contradicts' ? 'destructive' : 'outline'}>
+                {EVIDENCE_STANCE_LABELS[stance]}
+              </Badge>
               <Badge>
                 {EVIDENCE_LEVEL_LABELS[effectiveEvidenceLevel(evidence)]}
                 {evidence.evidenceLevel ? '（人工）' : ''}

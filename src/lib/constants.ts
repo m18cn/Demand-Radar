@@ -3,6 +3,7 @@ import type {
   ConfidenceLevel,
   EvidenceLevel,
   EvidenceSourceType,
+  EvidenceStance,
   EvidenceType,
 } from '@/types/evidence'
 import type {
@@ -98,6 +99,18 @@ export const EVIDENCE_LEVEL_DESCRIPTIONS: Record<EvidenceLevel, string> = {
   L2: '用户抱怨、求助、寻找替代品',
   L3: '用户正在使用 Excel、人工流程或其他替代方案',
   L4: '已经购买软件、外包服务或明确愿意付费',
+}
+
+export const EVIDENCE_STANCE_LABELS: Record<EvidenceStance, string> = {
+  supports: '支持',
+  contradicts: '反证',
+  context: '背景',
+}
+
+export const EVIDENCE_STANCE_DESCRIPTIONS: Record<EvidenceStance, string> = {
+  supports: '支持需求成立或验证结论',
+  contradicts: '削弱或反驳需求判断',
+  context: '仅补充行业、竞品或背景信息',
 }
 
 /** 未人工确认时的展示文案 */

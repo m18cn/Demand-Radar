@@ -43,6 +43,7 @@ export function EvidenceFormDialog({
       evidenceType: values.evidenceType,
       evidenceLevel: values.evidenceLevel || undefined,
       researchStage: values.researchStage || undefined,
+      stance: values.stance,
       collectedAt: dateToIsoOrNow(values.collectedAt),
       notes: values.notes,
     }

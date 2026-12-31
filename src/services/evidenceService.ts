@@ -2,6 +2,7 @@ import type {
   Evidence,
   EvidenceLevel,
   EvidenceSourceType,
+  EvidenceStance,
   EvidenceType,
 } from '@/types/evidence'
 import type { ResearchStage } from '@/types/research'
@@ -22,6 +23,7 @@ export interface EvidenceDraft {
   evidenceType: EvidenceType
   evidenceLevel?: EvidenceLevel
   researchStage?: ResearchStage
+  stance?: EvidenceStance
   collectedAt?: string
   notes?: string
 }
@@ -45,6 +47,7 @@ export function createEvidence(input: EvidenceDraft): Evidence {
     evidenceType: input.evidenceType,
     ...(input.evidenceLevel ? { evidenceLevel: input.evidenceLevel } : {}),
     ...(input.researchStage ? { researchStage: input.researchStage } : {}),
+    ...(input.stance ? { stance: input.stance } : {}),
     collectedAt: input.collectedAt ?? now,
     notes: input.notes?.trim() ?? '',
     createdAt: now,

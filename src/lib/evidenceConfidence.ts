@@ -3,6 +3,7 @@ import {
   type ConfidenceLevel,
   type Evidence,
   type EvidenceLevel,
+  type EvidenceStance,
   type EvidenceType,
 } from '@/types/evidence'
 import type { Requirement } from '@/types/requirement'
@@ -38,6 +39,13 @@ export function deriveEvidenceLevel(
 /** 生效层级：人工指定优先，否则自动推导 */
 export function effectiveEvidenceLevel(evidence: Evidence): EvidenceLevel {
   return evidence.evidenceLevel ?? deriveEvidenceLevel(evidence)
+}
+
+/** 生效立场：缺失时默认背景；立场只用于展示，不影响置信度建议 */
+export function effectiveEvidenceStance(
+  evidence: Pick<Evidence, 'stance'>,
+): EvidenceStance {
+  return evidence.stance ?? 'context'
 }
 
 export function evidenceLevelRank(level: EvidenceLevel): number {
@@ -76,6 +84,7 @@ export interface EvidenceQualitySummary {
   total: number
   independentSources: number
   byLevel: Record<EvidenceLevel, number>
+  byStance: Record<EvidenceStance, number>
   /** L2 及以上证据数 */
   userEvidence: number
   /** L2 及以上证据的独立来源数 */
@@ -97,12 +106,18 @@ export function summarizeEvidenceQuality(
     L3: 0,
     L4: 0,
   }
+  const byStance: Record<EvidenceStance, number> = {
+    supports: 0,
+    contradicts: 0,
+    context: 0,
+  }
   const userEvidenceList: Evidence[] = []
   const behaviorEvidenceList: Evidence[] = []
   let paymentEvidence = 0
   for (const evidence of evidences) {
     const level = effectiveEvidenceLevel(evidence)
     byLevel[level] += 1
+    byStance[effectiveEvidenceStance(evidence)] += 1
     if (evidenceLevelRank(level) >= 2) userEvidenceList.push(evidence)
     if (evidenceLevelRank(level) >= 3) behaviorEvidenceList.push(evidence)
     if (level === 'L4') paymentEvidence += 1
@@ -111,6 +126,7 @@ export function summarizeEvidenceQuality(
     total: evidences.length,
     independentSources: countIndependentSources(evidences),
     byLevel,
+    byStance,
     userEvidence: userEvidenceList.length,
     independentUserSources: countIndependentSources(userEvidenceList),
     behaviorEvidence: behaviorEvidenceList.length,

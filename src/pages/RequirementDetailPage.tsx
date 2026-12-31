@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ExternalLink, Pencil, Trash2 } from 'lucide-react'
+import { ArrowLeft, Download, ExternalLink, Pencil, Trash2 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -24,6 +24,7 @@ import { OpportunityAssessmentPanel } from '@/components/requirements/Opportunit
 import { DECISION_OUTCOME_LABELS } from '@/lib/constants'
 import { SOURCE_LABELS, STATUS_LABELS } from '@/lib/constants'
 import { formatDateTime } from '@/lib/format'
+import { buildResearchReport } from '@/lib/researchReport'
 import { scoreTone, SCORE_TONE_BAR } from '@/lib/scoreTone'
 import { cn } from '@/lib/utils'
 import { useRequirementStore } from '@/store/requirementStore'
@@ -79,6 +80,19 @@ export function RequirementDetailPage() {
 
   const tone = scoreTone(requirement.opportunityScore)
 
+  const handleExportReport = () => {
+    const report = buildResearchReport(requirement, linkedEvidences)
+    const blob = new Blob([report], { type: 'text/markdown;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = `${requirement.id}-research-report.md`
+    document.body.appendChild(anchor)
+    anchor.click()
+    anchor.remove()
+    URL.revokeObjectURL(url)
+  }
+
   return (
     <div>
       <Link
@@ -105,7 +119,11 @@ export function RequirementDetailPage() {
             {requirement.title}
           </h2>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" onClick={handleExportReport}>
+            <Download />
+            导出报告
+          </Button>
           <Button variant="outline" onClick={() => setEditOpen(true)}>
             <Pencil />
             编辑

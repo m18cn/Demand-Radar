@@ -3,6 +3,7 @@ import { REQUIREMENT_STATUSES, SOURCE_TYPES } from '@/types/requirement'
 import {
   EVIDENCE_LEVELS,
   EVIDENCE_SOURCE_TYPES,
+  EVIDENCE_STANCES,
   EVIDENCE_TYPES,
 } from '@/types/evidence'
 import { RESEARCH_STAGES } from '@/types/research'
@@ -52,6 +53,7 @@ export const evidenceFormSchema = z.object({
   evidenceLevel: z.union([z.enum(EVIDENCE_LEVELS), z.literal('')]),
   /** 空字符串表示未归档到研究阶段 */
   researchStage: z.union([z.enum(RESEARCH_STAGES), z.literal('')]),
+  stance: z.enum(EVIDENCE_STANCES),
   collectedAt: z.string().trim(),
   notes: z.string().trim(),
 })

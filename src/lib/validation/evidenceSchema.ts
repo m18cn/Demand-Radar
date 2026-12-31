@@ -2,6 +2,7 @@ import { z } from 'zod'
 import {
   EVIDENCE_LEVELS,
   EVIDENCE_SOURCE_TYPES,
+  EVIDENCE_STANCES,
   EVIDENCE_TYPES,
   type Evidence,
 } from '@/types/evidence'
@@ -23,6 +24,7 @@ export const evidenceSchema = z.object({
   evidenceType: z.enum(EVIDENCE_TYPES),
   evidenceLevel: z.enum(EVIDENCE_LEVELS).optional(),
   researchStage: z.enum(RESEARCH_STAGES).optional(),
+  stance: z.enum(EVIDENCE_STANCES).optional(),
   collectedAt: z.string(),
   notes: z.string(),
   createdAt: z.string(),
@@ -50,17 +52,17 @@ export function validateEvidence(value: unknown): Evidence | null {
     }
   }
   if (withDefaults.requirementId === undefined) withDefaults.requirementId = null
-  for (const key of ['evidenceLevel', 'researchStage'] as const) {
+  const optionalEnums: Record<string, readonly string[]> = {
+    evidenceLevel: EVIDENCE_LEVELS,
+    researchStage: RESEARCH_STAGES,
+    stance: EVIDENCE_STANCES,
+  }
+  for (const [key, allowed] of Object.entries(optionalEnums)) {
     const val = withDefaults[key]
     if (val === undefined || val === null) {
       delete withDefaults[key]
-    } else if (
-      typeof val !== 'string' ||
-      !(key === 'evidenceLevel' ? EVIDENCE_LEVELS : RESEARCH_STAGES).includes(
-        val as never,
-      )
-    ) {
-      // 无效的可选层级/研究阶段字段忽略，保留证据本身
+    } else if (typeof val !== 'string' || !allowed.includes(val)) {
+      // 无效的可选层级/研究阶段/立场字段忽略，保留证据本身
       delete withDefaults[key]
     }
   }

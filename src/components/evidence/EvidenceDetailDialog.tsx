@@ -14,12 +14,15 @@ import {
   EVIDENCE_LEVEL_DESCRIPTIONS,
   EVIDENCE_LEVEL_LABELS,
   EVIDENCE_SOURCE_LABELS,
+  EVIDENCE_STANCE_DESCRIPTIONS,
+  EVIDENCE_STANCE_LABELS,
   EVIDENCE_TYPE_LABELS,
   RESEARCH_STAGE_LABELS,
 } from '@/lib/constants'
 import {
   deriveEvidenceLevel,
   effectiveEvidenceLevel,
+  effectiveEvidenceStance,
 } from '@/lib/evidenceConfidence'
 import { formatDateTime } from '@/lib/format'
 import type { Evidence } from '@/types/evidence'
@@ -64,6 +67,15 @@ export function EvidenceDetailDialog({
             <DialogHeader>
               <DialogTitle>{evidence.title}</DialogTitle>
               <DialogDescription className="flex flex-wrap items-center gap-1.5 pt-1">
+                <Badge
+                  variant={
+                    effectiveEvidenceStance(evidence) === 'contradicts'
+                      ? 'destructive'
+                      : 'outline'
+                  }
+                >
+                  {EVIDENCE_STANCE_LABELS[effectiveEvidenceStance(evidence)]}
+                </Badge>
                 <Badge>
                   {EVIDENCE_LEVEL_LABELS[effectiveEvidenceLevel(evidence)]}
                 </Badge>
@@ -87,6 +99,14 @@ export function EvidenceDetailDialog({
                   {evidence.evidenceLevel
                     ? '（人工指定）'
                     : `（自动推导自：${EVIDENCE_TYPE_LABELS[evidence.evidenceType]} / ${EVIDENCE_SOURCE_LABELS[evidence.sourceType]}，默认 ${EVIDENCE_LEVEL_LABELS[deriveEvidenceLevel(evidence)]}）`}
+                </span>
+              </Row>
+              <Row label="证据立场">
+                <span>
+                  {EVIDENCE_STANCE_LABELS[effectiveEvidenceStance(evidence)]}
+                  {' · '}
+                  {EVIDENCE_STANCE_DESCRIPTIONS[effectiveEvidenceStance(evidence)]}
+                  {evidence.stance ? '' : '（默认背景）'}
                 </span>
               </Row>
               <Row label="对应研究阶段">

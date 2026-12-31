@@ -47,6 +47,8 @@ export interface Evidence {
   evidenceLevel?: EvidenceLevel
   /** 证据用于回答研究工作流的哪个阶段；缺失表示未归档 */
   researchStage?: ResearchStage
+  /** 证据对需求判断的立场；缺失视为背景，不参与置信度自动计算 */
+  stance?: EvidenceStance
   collectedAt: string
   notes: string
   createdAt: string
@@ -56,6 +58,10 @@ export interface Evidence {
 export const EVIDENCE_LEVELS = ['L1', 'L2', 'L3', 'L4'] as const
 
 export type EvidenceLevel = (typeof EVIDENCE_LEVELS)[number]
+
+export const EVIDENCE_STANCES = ['supports', 'contradicts', 'context'] as const
+
+export type EvidenceStance = (typeof EVIDENCE_STANCES)[number]
 
 export const CONFIDENCE_LEVELS = [
   'none',

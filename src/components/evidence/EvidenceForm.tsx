@@ -14,6 +14,8 @@ import {
   EVIDENCE_LEVEL_DESCRIPTIONS,
   EVIDENCE_LEVEL_LABELS,
   EVIDENCE_SOURCE_LABELS,
+  EVIDENCE_STANCE_DESCRIPTIONS,
+  EVIDENCE_STANCE_LABELS,
   EVIDENCE_TYPE_LABELS,
   RESEARCH_STAGE_LABELS,
   RESEARCH_STAGE_QUESTIONS,
@@ -27,6 +29,7 @@ import {
 import {
   EVIDENCE_LEVELS,
   EVIDENCE_SOURCE_TYPES,
+  EVIDENCE_STANCES,
   EVIDENCE_TYPES,
   type Evidence,
 } from '@/types/evidence'
@@ -84,6 +87,7 @@ export function toEvidenceFormValues(
       evidenceType: 'complaint',
       evidenceLevel: '',
       researchStage: '',
+      stance: 'context',
       collectedAt: new Date().toISOString().slice(0, 10),
       notes: '',
     }
@@ -103,6 +107,7 @@ export function toEvidenceFormValues(
     evidenceType: initial.evidenceType,
     evidenceLevel: initial.evidenceLevel ?? '',
     researchStage: initial.researchStage ?? '',
+    stance: initial.stance ?? 'context',
     collectedAt: initial.collectedAt.slice(0, 10),
     notes: initial.notes,
   }
@@ -282,39 +287,65 @@ export function EvidenceForm({
         </Field>
       </div>
 
-      <Field
-        label="对应研究阶段"
-        htmlFor="ev-stage"
-        hint={
-          values.researchStage
-            ? RESEARCH_STAGE_QUESTIONS[
-                values.researchStage as keyof typeof RESEARCH_STAGE_QUESTIONS
-              ]
-            : '不归档到具体研究阶段也可以保存'
-        }
-      >
-        <Select
-          value={values.researchStage || UNCLASSIFIED_VALUE}
-          onValueChange={(v) =>
-            set(
-              'researchStage',
-              v === UNCLASSIFIED_VALUE ? '' : (v as EvidenceFormValues['researchStage']),
-            )
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field
+          label="对应研究阶段"
+          htmlFor="ev-stage"
+          hint={
+            values.researchStage
+              ? RESEARCH_STAGE_QUESTIONS[
+                  values.researchStage as keyof typeof RESEARCH_STAGE_QUESTIONS
+                ]
+              : '不归档到具体研究阶段也可以保存'
           }
         >
-          <SelectTrigger id="ev-stage">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={UNCLASSIFIED_VALUE}>未归档</SelectItem>
-            {RESEARCH_STAGES.map((stage) => (
-              <SelectItem key={stage} value={stage}>
-                {RESEARCH_STAGE_LABELS[stage]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </Field>
+          <Select
+            value={values.researchStage || UNCLASSIFIED_VALUE}
+            onValueChange={(v) =>
+              set(
+                'researchStage',
+                v === UNCLASSIFIED_VALUE ? '' : (v as EvidenceFormValues['researchStage']),
+              )
+            }
+          >
+            <SelectTrigger id="ev-stage">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={UNCLASSIFIED_VALUE}>未归档</SelectItem>
+              {RESEARCH_STAGES.map((stage) => (
+                <SelectItem key={stage} value={stage}>
+                  {RESEARCH_STAGE_LABELS[stage]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+
+        <Field
+          label="证据立场"
+          htmlFor="ev-stance"
+          hint={EVIDENCE_STANCE_DESCRIPTIONS[values.stance]}
+        >
+          <Select
+            value={values.stance}
+            onValueChange={(v) =>
+              set('stance', v as EvidenceFormValues['stance'])
+            }
+          >
+            <SelectTrigger id="ev-stance">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {EVIDENCE_STANCES.map((stance) => (
+                <SelectItem key={stance} value={stance}>
+                  {EVIDENCE_STANCE_LABELS[stance]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="来源名称" htmlFor="ev-source-name">

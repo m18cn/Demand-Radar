@@ -5,6 +5,7 @@ import {
   countIndependentSources,
   deriveEvidenceLevel,
   effectiveEvidenceLevel,
+  effectiveEvidenceStance,
   isDirectUserEvidence,
   resolveRequirementConfidence,
   suggestEvidenceConfidence,
@@ -182,16 +183,40 @@ describe('suggestEvidenceConfidence', () => {
   })
 })
 
+describe('证据立场', () => {
+  it('缺失 stance 时默认背景，显式立场原样生效', () => {
+    expect(effectiveEvidenceStance(makeEvidence())).toBe('context')
+    expect(effectiveEvidenceStance(makeEvidence({ stance: 'supports' }))).toBe('supports')
+    expect(effectiveEvidenceStance(makeEvidence({ stance: 'contradicts' }))).toBe('contradicts')
+  })
+
+  it('立场不改变置信度建议：支持/反证数量变化不影响同层级结果', () => {
+    const supports = [
+      makeEvidence({ stance: 'supports' }),
+      makeEvidence({ stance: 'supports' }),
+    ]
+    const withContradictions = [
+      makeEvidence({ stance: 'contradicts' }),
+      makeEvidence({ stance: 'contradicts' }),
+    ]
+    expect(suggestEvidenceConfidence(supports).level).toBe(
+      suggestEvidenceConfidence(withContradictions).level,
+    )
+    expect(suggestEvidenceConfidence(withContradictions).level).toBe('some')
+  })
+})
+
 describe('summarizeEvidenceQuality', () => {
-  it('统计各层级数量、独立来源、行为与付费信号', () => {
+  it('统计各层级数量、立场构成、独立来源、行为与付费信号', () => {
     const list = [
       makeEvidence({ evidenceType: 'market_signal', sourceUrl: 'https://news.example.com/1' }),
-      makeEvidence({ sourceUrl: 'https://a.example.com/1' }),
-      makeEvidence({ evidenceType: 'workaround', sourceUrl: 'https://a.example.com/2' }),
-      makeEvidence({ evidenceType: 'paid', sourceUrl: 'https://b.example.com/1' }),
+      makeEvidence({ sourceUrl: 'https://a.example.com/1', stance: 'supports' }),
+      makeEvidence({ evidenceType: 'workaround', sourceUrl: 'https://a.example.com/2', stance: 'contradicts' }),
+      makeEvidence({ evidenceType: 'paid', sourceUrl: 'https://b.example.com/1', stance: 'supports' }),
     ]
     const summary = summarizeEvidenceQuality(list)
     expect(summary.byLevel).toEqual({ L1: 1, L2: 1, L3: 1, L4: 1 })
+    expect(summary.byStance).toEqual({ supports: 2, contradicts: 1, context: 1 })
     expect(summary.independentSources).toBe(3)
     expect(summary.userEvidence).toBe(3)
     expect(summary.independentUserSources).toBe(2)

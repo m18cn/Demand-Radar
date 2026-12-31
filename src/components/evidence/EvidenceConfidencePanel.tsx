@@ -85,6 +85,10 @@ export function EvidenceConfidencePanel({
             ))}
           </div>
           <p className="text-muted-foreground">
+            立场：支持 {quality.byStance.supports} 条 · 反证{' '}
+            {quality.byStance.contradicts} 条 · 背景 {quality.byStance.context} 条
+          </p>
+          <p className="text-muted-foreground">
             独立来源 {quality.independentSources} 个 · L2+ 独立来源{' '}
             {quality.independentUserSources} 个
           </p>

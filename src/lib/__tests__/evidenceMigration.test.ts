@@ -92,6 +92,18 @@ describe('normalizeData 旧数据兼容', () => {
     expect(result.evidences[0].notes).toBe('')
     expect(result.droppedEvidences).toBe(0)
   })
+
+  it('证据立场：旧数据缺失保留 undefined（默认背景），合法保留，非法忽略且不丢证据', () => {
+    const old = makeEvidence('old', 'req-old')
+    const supports = { ...makeEvidence('supports', 'req-old'), stance: 'supports' }
+    const invalid = { ...makeEvidence('invalid', 'req-old'), stance: 'neutral' }
+    const result = normalizeData([legacyRequirement], [old, supports, invalid])
+    expect(result.droppedEvidences).toBe(0)
+    expect(result.evidences.find((e) => e.id === 'old')?.stance).toBeUndefined()
+    expect(result.evidences.find((e) => e.id === 'supports')?.stance).toBe('supports')
+    expect(result.evidences.find((e) => e.id === 'invalid')?.stance).toBeUndefined()
+    expect(result.evidences.find((e) => e.id === 'invalid')?.originalContent).toBe('原文')
+  })
 })
 
 describe('removeRequirementCascade', () => {
