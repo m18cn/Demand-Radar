@@ -23,6 +23,11 @@ export function DeleteRequirementDialog({
   onOpenChange,
 }: DeleteRequirementDialogProps) {
   const deleteRequirement = useRequirementStore((s) => s.deleteRequirement)
+  const evidenceCount = useRequirementStore((s) =>
+    requirement
+      ? s.evidences.filter((e) => e.requirementId === requirement.id).length
+      : 0,
+  )
 
   const handleDelete = async () => {
     if (!requirement) return
@@ -36,7 +41,10 @@ export function DeleteRequirementDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>删除需求</AlertDialogTitle>
           <AlertDialogDescription>
-            确定要删除「{requirement?.title}」吗？此操作无法撤销。
+            确定要删除「{requirement?.title}」吗？
+            {evidenceCount > 0 &&
+              ` 同时会删除关联的 ${evidenceCount} 条研究证据。`}
+            此操作无法撤销。
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

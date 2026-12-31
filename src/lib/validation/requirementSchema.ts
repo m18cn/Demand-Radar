@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { CONFIDENCE_LEVELS } from '@/types/evidence'
 import {
   REQUIREMENT_STATUSES,
   SOURCE_TYPES,
@@ -34,6 +35,13 @@ export const requirementSchema = z.object({
   discoveredAt: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
+  evidenceConfidence: z
+    .object({
+      level: z.enum(CONFIDENCE_LEVELS),
+      basis: z.string(),
+      assessedAt: z.string(),
+    })
+    .optional(),
 })
 
 /** 导入用：opportunityScore 可为空，由上层重算。 */
@@ -42,6 +50,8 @@ export const importRequirementSchema = requirementSchema.extend({
 })
 
 export type RequirementSchema = z.infer<typeof requirementSchema>
+
+export { validateEvidence } from './evidenceSchema'
 
 /** 校验并规整一条需求（重新计算 opportunityScore 保证一致）。 */
 export function validateRequirement(value: unknown): Requirement | null {

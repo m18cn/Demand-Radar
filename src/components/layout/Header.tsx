@@ -2,12 +2,14 @@ import { useLocation } from 'react-router-dom'
 import { Menu, Moon, Sun } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { QuickAddRequirement } from '@/components/requirements/QuickAddRequirement'
+import { QuickAddEvidence } from '@/components/evidence/QuickAddEvidence'
 import { DataManagementMenu } from '@/components/data/DataManagementMenu'
 import { useTheme } from '@/hooks/useTheme'
 
 const pageTitles: Record<string, string> = {
   '/': 'Dashboard',
   '/requirements': 'Requirements',
+  '/evidence': 'Evidence',
   '/research': 'Research Queue',
   '/insights': 'Insights',
 }
@@ -44,6 +46,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
 
       <div className="flex items-center gap-2">
         <QuickAddRequirement />
+        <QuickAddEvidence />
         <DataManagementMenu />
         <Button
           variant="ghost"

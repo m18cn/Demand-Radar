@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { REQUIREMENT_STATUSES, SOURCE_TYPES } from '@/types/requirement'
+import { EVIDENCE_SOURCE_TYPES, EVIDENCE_TYPES } from '@/types/evidence'
 
 export const quickAddSchema = z.object({
   title: z.string().trim().min(1, '请输入需求标题'),
@@ -28,3 +29,42 @@ export const requirementFormSchema = z.object({
 })
 
 export type RequirementFormValues = z.infer<typeof requirementFormSchema>
+
+export const evidenceFormSchema = z.object({
+  title: z.string().trim().min(1, '请输入证据标题'),
+  requirementId: z.string(),
+  sourceType: z.enum(EVIDENCE_SOURCE_TYPES),
+  sourceName: z.string().trim(),
+  sourceUrl: z.string().trim(),
+  originalContent: z.string(),
+  excerpt: z.string().trim(),
+  targetUser: z.string().trim(),
+  scenario: z.string().trim(),
+  painPoint: z.string().trim(),
+  observedBehavior: z.string().trim(),
+  evidenceType: z.enum(EVIDENCE_TYPES),
+  collectedAt: z.string().trim(),
+  notes: z.string().trim(),
+})
+
+export type EvidenceFormValues = z.infer<typeof evidenceFormSchema>
+
+/** 快速记录证据：只要求原始内容或来源链接，其余可后补 */
+export const quickEvidenceSchema = z
+  .object({
+    title: z.string().trim(),
+    sourceUrl: z.string().trim(),
+    originalContent: z.string(),
+    targetUser: z.string().trim(),
+    scenario: z.string().trim(),
+    painPoint: z.string().trim(),
+    observedBehavior: z.string().trim(),
+    evidenceType: z.enum(EVIDENCE_TYPES),
+    requirementId: z.string(),
+  })
+  .refine(
+    (v) => v.originalContent.trim() !== '' || v.sourceUrl.trim() !== '' || v.title.trim() !== '',
+    { message: '请至少填写原始内容、来源链接或标题之一', path: ['originalContent'] },
+  )
+
+export type QuickEvidenceValues = z.infer<typeof quickEvidenceSchema>

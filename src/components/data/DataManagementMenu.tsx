@@ -20,17 +20,22 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useRequirementStore } from '@/store/requirementStore'
-import {
-  exportRequirementsToJson,
-  parseImportedRequirements,
-} from '@/lib/dataTransfer'
+import { exportDataToJson, parseImportedData } from '@/lib/dataTransfer'
+import type { Evidence } from '@/types/evidence'
 import type { Requirement } from '@/types/requirement'
+
+interface PendingImport {
+  requirements: Requirement[]
+  evidences: Evidence[]
+  warnings: string[]
+}
 
 export function DataManagementMenu() {
   const requirements = useRequirementStore((s) => s.requirements)
+  const evidences = useRequirementStore((s) => s.evidences)
   const replaceAll = useRequirementStore((s) => s.replaceAll)
 
-  const [pendingImport, setPendingImport] = useState<Requirement[] | null>(null)
+  const [pendingImport, setPendingImport] = useState<PendingImport | null>(null)
   const [error, setError] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -39,17 +44,21 @@ export function DataManagementMenu() {
     event.target.value = ''
     if (!file) return
     const text = await file.text()
-    const result = parseImportedRequirements(text)
+    const result = parseImportedData(text)
     if (!result.ok) {
       setError(result.error)
       return
     }
-    setPendingImport(result.data)
+    setPendingImport({
+      requirements: result.requirements,
+      evidences: result.evidences,
+      warnings: result.warnings,
+    })
   }
 
   const confirmImport = async () => {
     if (!pendingImport) return
-    await replaceAll(pendingImport)
+    await replaceAll(pendingImport.requirements, pendingImport.evidences)
     setPendingImport(null)
   }
 
@@ -66,7 +75,7 @@ export function DataManagementMenu() {
           <DropdownMenuLabel>数据管理</DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            onClick={() => exportRequirementsToJson(requirements)}
+            onClick={() => exportDataToJson(requirements, evidences)}
           >
             <Download />
             导出 JSON
@@ -96,8 +105,18 @@ export function DataManagementMenu() {
           <AlertDialogHeader>
             <AlertDialogTitle>导入数据</AlertDialogTitle>
             <AlertDialogDescription>
-              将用导入文件替换当前 {requirements.length} 条需求。此操作无法撤销。
+              将用导入文件替换当前 {requirements.length} 条需求与{' '}
+              {evidences.length} 条证据（文件包含{' '}
+              {pendingImport?.requirements.length ?? 0} 条需求、{' '}
+              {pendingImport?.evidences.length ?? 0} 条证据）。此操作无法撤销。
             </AlertDialogDescription>
+            {pendingImport && pendingImport.warnings.length > 0 && (
+              <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
+                {pendingImport.warnings.map((warning) => (
+                  <li key={warning}>{warning}</li>
+                ))}
+              </ul>
+            )}
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>取消</AlertDialogCancel>

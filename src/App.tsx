@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { useRequirementStore } from '@/store/requirementStore'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { RequirementsPage } from '@/pages/RequirementsPage'
+import { EvidencePage } from '@/pages/EvidencePage'
 import { RequirementDetailPage } from '@/pages/RequirementDetailPage'
 import { ResearchQueuePage } from '@/pages/ResearchQueuePage'
 
@@ -70,6 +71,7 @@ export default function App() {
                 path="/requirements/:id"
                 element={<RequirementDetailPage />}
               />
+              <Route path="/evidence" element={<EvidencePage />} />
               <Route path="/research" element={<ResearchQueuePage />} />
               <Route path="/insights" element={<InsightsPage />} />
             </Route>

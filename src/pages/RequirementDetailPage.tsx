@@ -17,6 +17,8 @@ import { OpportunityScoreBadge } from '@/components/requirements/OpportunityScor
 import { RequirementFormDialog } from '@/components/requirements/RequirementFormDialog'
 import { DeleteRequirementDialog } from '@/components/requirements/DeleteRequirementDialog'
 import { ScoreEditor } from '@/components/requirements/ScoreEditor'
+import { EvidenceSection } from '@/components/evidence/EvidenceSection'
+import { EvidenceConfidencePanel } from '@/components/evidence/EvidenceConfidencePanel'
 import { SOURCE_LABELS, STATUS_LABELS } from '@/lib/constants'
 import { formatDateTime } from '@/lib/format'
 import { scoreTone, SCORE_TONE_BAR } from '@/lib/scoreTone'
@@ -45,11 +47,15 @@ function Empty({ children }: { children: ReactNode }) {
 export function RequirementDetailPage() {
   const { id } = useParams<{ id: string }>()
   const requirements = useRequirementStore((s) => s.requirements)
+  const evidences = useRequirementStore((s) => s.evidences)
   const setStatus = useRequirementStore((s) => s.setStatus)
   const [editOpen, setEditOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
 
   const requirement = requirements.find((r) => r.id === id)
+  const linkedEvidences = requirement
+    ? evidences.filter((e) => e.requirementId === requirement.id)
+    : []
 
   if (!requirement) {
     return (
@@ -134,6 +140,8 @@ export function RequirementDetailPage() {
               )}
             </Section>
           </div>
+
+          <EvidenceSection requirementId={requirement.id} />
 
           <Section title="痛点">
             {requirement.painPoints.length > 0 ? (
@@ -233,6 +241,13 @@ export function RequirementDetailPage() {
 
           <Section title="评分">
             <ScoreEditor requirement={requirement} />
+          </Section>
+
+          <Section title="证据置信度">
+            <EvidenceConfidencePanel
+              requirement={requirement}
+              linkedEvidences={linkedEvidences}
+            />
           </Section>
 
           <Section title="来源">

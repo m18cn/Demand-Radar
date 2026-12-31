@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import {
   BarChart3,
+  FileText,
   FlaskConical,
   Inbox,
   LayoutDashboard,
@@ -13,6 +14,7 @@ import { Button } from '@/components/ui/button'
 const navItems = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/requirements', label: 'Requirements', icon: Inbox, end: false },
+  { to: '/evidence', label: 'Evidence', icon: FileText, end: false },
   { to: '/research', label: 'Research', icon: FlaskConical, end: false },
   { to: '/insights', label: 'Insights', icon: BarChart3, end: false },
 ]

@@ -1,6 +1,6 @@
 import type { Requirement } from '@/types/requirement'
 
-export interface StorageAdapter {
-  load(): Promise<Requirement[]>
-  save(requirements: Requirement[]): Promise<void>
+export interface StorageAdapter<T = Requirement> {
+  load(): Promise<T[]>
+  save(items: T[]): Promise<void>
 }
