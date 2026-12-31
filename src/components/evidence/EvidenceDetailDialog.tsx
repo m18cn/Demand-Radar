@@ -11,9 +11,16 @@ import {
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {
+  EVIDENCE_LEVEL_DESCRIPTIONS,
+  EVIDENCE_LEVEL_LABELS,
   EVIDENCE_SOURCE_LABELS,
   EVIDENCE_TYPE_LABELS,
+  RESEARCH_STAGE_LABELS,
 } from '@/lib/constants'
+import {
+  deriveEvidenceLevel,
+  effectiveEvidenceLevel,
+} from '@/lib/evidenceConfidence'
 import { formatDateTime } from '@/lib/format'
 import type { Evidence } from '@/types/evidence'
 
@@ -57,6 +64,9 @@ export function EvidenceDetailDialog({
             <DialogHeader>
               <DialogTitle>{evidence.title}</DialogTitle>
               <DialogDescription className="flex flex-wrap items-center gap-1.5 pt-1">
+                <Badge>
+                  {EVIDENCE_LEVEL_LABELS[effectiveEvidenceLevel(evidence)]}
+                </Badge>
                 <Badge variant="secondary">
                   {EVIDENCE_TYPE_LABELS[evidence.evidenceType]}
                 </Badge>
@@ -69,6 +79,23 @@ export function EvidenceDetailDialog({
             </DialogHeader>
 
             <dl className="space-y-3">
+              <Row label="证据层级">
+                <span>
+                  {EVIDENCE_LEVEL_LABELS[effectiveEvidenceLevel(evidence)]}
+                  {' · '}
+                  {EVIDENCE_LEVEL_DESCRIPTIONS[effectiveEvidenceLevel(evidence)]}
+                  {evidence.evidenceLevel
+                    ? '（人工指定）'
+                    : `（自动推导自：${EVIDENCE_TYPE_LABELS[evidence.evidenceType]} / ${EVIDENCE_SOURCE_LABELS[evidence.sourceType]}，默认 ${EVIDENCE_LEVEL_LABELS[deriveEvidenceLevel(evidence)]}）`}
+                </span>
+              </Row>
+              <Row label="对应研究阶段">
+                {evidence.researchStage ? (
+                  <span>{RESEARCH_STAGE_LABELS[evidence.researchStage]}</span>
+                ) : (
+                  <span className="text-muted-foreground">未归档</span>
+                )}
+              </Row>
               <Row label="关联需求">
                 {evidence.requirementId ? (
                   <span>{requirementTitle ?? evidence.requirementId}</span>

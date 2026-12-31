@@ -1,4 +1,5 @@
 import type { EvidenceConfidence } from './evidence'
+import type { ResearchProgress } from './research'
 
 export const REQUIREMENT_STATUSES = [
   'inbox',
@@ -68,4 +69,6 @@ export interface Requirement {
   updatedAt: string
   /** 人工确认的证据置信度；缺失表示「待评估」 */
   evidenceConfidence?: EvidenceConfidence
+  /** 研究工作流进度与决策；缺失表示尚未开始 */
+  research?: ResearchProgress
 }

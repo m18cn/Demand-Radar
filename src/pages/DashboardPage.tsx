@@ -114,7 +114,10 @@ export function DashboardPage() {
     { label: '总证据数', value: evidenceMetrics.totalEvidence, to: '/evidence', icon: FileText },
     { label: '未归类证据', value: evidenceMetrics.unclassifiedEvidence, to: '/evidence?scope=unclassified', icon: FileSearch },
     { label: '缺少证据的需求', value: evidenceMetrics.missingEvidenceRequirements, to: '/requirements', icon: Radar },
-    { label: '待补充证据的需求', value: evidenceMetrics.needsMoreEvidenceRequirements, to: '/requirements', icon: FlaskConical },
+    { label: '证据不足的需求', value: evidenceMetrics.insufficientEvidenceRequirements, to: '/requirements', icon: FlaskConical },
+    { label: '待评估的需求', value: evidenceMetrics.unassessedEvidenceRequirements, to: '/requirements', icon: FlaskConical },
+    { label: '有一定证据', value: evidenceMetrics.someEvidenceRequirements, to: '/requirements', icon: CheckCircle2 },
+    { label: '证据较充分', value: evidenceMetrics.sufficientEvidenceRequirements, to: '/requirements', icon: CheckCircle2 },
   ]
 
   if (requirements.length === 0 && evidences.length === 0) {
@@ -152,7 +155,7 @@ export function DashboardPage() {
         ))}
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {evidenceStats.map((stat) => (
           <StatCard key={stat.label} {...stat} />
         ))}

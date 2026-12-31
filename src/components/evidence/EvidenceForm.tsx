@@ -11,20 +11,30 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import {
+  EVIDENCE_LEVEL_DESCRIPTIONS,
+  EVIDENCE_LEVEL_LABELS,
   EVIDENCE_SOURCE_LABELS,
   EVIDENCE_TYPE_LABELS,
+  RESEARCH_STAGE_LABELS,
+  RESEARCH_STAGE_QUESTIONS,
 } from '@/lib/constants'
+import { RESEARCH_STAGES } from '@/types/research'
+import { deriveEvidenceLevel } from '@/lib/evidenceConfidence'
 import {
   evidenceFormSchema,
   type EvidenceFormValues,
 } from '@/lib/validation/forms'
 import {
+  EVIDENCE_LEVELS,
   EVIDENCE_SOURCE_TYPES,
   EVIDENCE_TYPES,
   type Evidence,
 } from '@/types/evidence'
 import type { Requirement } from '@/types/requirement'
-import { UNCLASSIFIED_VALUE } from './EvidenceSelectValue'
+import {
+  AUTO_LEVEL_VALUE,
+  UNCLASSIFIED_VALUE,
+} from './EvidenceSelectValue'
 
 function Field({
   label,
@@ -72,6 +82,8 @@ export function toEvidenceFormValues(
       painPoint: '',
       observedBehavior: '',
       evidenceType: 'complaint',
+      evidenceLevel: '',
+      researchStage: '',
       collectedAt: new Date().toISOString().slice(0, 10),
       notes: '',
     }
@@ -89,9 +101,19 @@ export function toEvidenceFormValues(
     painPoint: initial.painPoint,
     observedBehavior: initial.observedBehavior,
     evidenceType: initial.evidenceType,
+    evidenceLevel: initial.evidenceLevel ?? '',
+    researchStage: initial.researchStage ?? '',
     collectedAt: initial.collectedAt.slice(0, 10),
     notes: initial.notes,
   }
+}
+
+/** 证据类型/来源变化时，自动层级提示 */
+function autoLevelHint(
+  evidenceType: EvidenceFormValues['evidenceType'],
+  sourceType: EvidenceFormValues['sourceType'],
+) {
+  return deriveEvidenceLevel({ sourceType, evidenceType })
 }
 
 export function dateToIsoOrNow(value: string): string {
@@ -152,7 +174,7 @@ export function EvidenceForm({
         />
       </Field>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-3">
         <Field label="证据类型" htmlFor="ev-type">
           <Select
             value={values.evidenceType}
@@ -167,6 +189,40 @@ export function EvidenceForm({
               {EVIDENCE_TYPES.map((type) => (
                 <SelectItem key={type} value={type}>
                   {EVIDENCE_TYPE_LABELS[type]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+
+        <Field
+          label="证据层级"
+          htmlFor="ev-level"
+          hint={
+            values.evidenceLevel === ''
+              ? `自动推导：${EVIDENCE_LEVEL_LABELS[autoLevelHint(values.evidenceType, values.sourceType)]}（${EVIDENCE_LEVEL_DESCRIPTIONS[autoLevelHint(values.evidenceType, values.sourceType)]}）`
+              : '已人工指定层级'
+          }
+        >
+          <Select
+            value={values.evidenceLevel || AUTO_LEVEL_VALUE}
+            onValueChange={(v) =>
+              set(
+                'evidenceLevel',
+                v === AUTO_LEVEL_VALUE
+                  ? ''
+                  : (v as EvidenceFormValues['evidenceLevel']),
+              )
+            }
+          >
+            <SelectTrigger id="ev-level">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={AUTO_LEVEL_VALUE}>自动推导</SelectItem>
+              {EVIDENCE_LEVELS.map((level) => (
+                <SelectItem key={level} value={level}>
+                  {EVIDENCE_LEVEL_LABELS[level]}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -225,6 +281,40 @@ export function EvidenceForm({
           />
         </Field>
       </div>
+
+      <Field
+        label="对应研究阶段"
+        htmlFor="ev-stage"
+        hint={
+          values.researchStage
+            ? RESEARCH_STAGE_QUESTIONS[
+                values.researchStage as keyof typeof RESEARCH_STAGE_QUESTIONS
+              ]
+            : '不归档到具体研究阶段也可以保存'
+        }
+      >
+        <Select
+          value={values.researchStage || UNCLASSIFIED_VALUE}
+          onValueChange={(v) =>
+            set(
+              'researchStage',
+              v === UNCLASSIFIED_VALUE ? '' : (v as EvidenceFormValues['researchStage']),
+            )
+          }
+        >
+          <SelectTrigger id="ev-stage">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={UNCLASSIFIED_VALUE}>未归档</SelectItem>
+            {RESEARCH_STAGES.map((stage) => (
+              <SelectItem key={stage} value={stage}>
+                {RESEARCH_STAGE_LABELS[stage]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="来源名称" htmlFor="ev-source-name">

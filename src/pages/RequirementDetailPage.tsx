@@ -19,6 +19,9 @@ import { DeleteRequirementDialog } from '@/components/requirements/DeleteRequire
 import { ScoreEditor } from '@/components/requirements/ScoreEditor'
 import { EvidenceSection } from '@/components/evidence/EvidenceSection'
 import { EvidenceConfidencePanel } from '@/components/evidence/EvidenceConfidencePanel'
+import { ResearchWorkflowPanel } from '@/components/research/ResearchWorkflowPanel'
+import { OpportunityAssessmentPanel } from '@/components/requirements/OpportunityAssessmentPanel'
+import { DECISION_OUTCOME_LABELS } from '@/lib/constants'
 import { SOURCE_LABELS, STATUS_LABELS } from '@/lib/constants'
 import { formatDateTime } from '@/lib/format'
 import { scoreTone, SCORE_TONE_BAR } from '@/lib/scoreTone'
@@ -91,6 +94,12 @@ export function RequirementDetailPage() {
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={requirement.status} />
             <OpportunityScoreBadge score={requirement.opportunityScore} />
+            {requirement.research?.decision && (
+              <Badge variant="outline">
+                决策：
+                {DECISION_OUTCOME_LABELS[requirement.research.decision.outcome]}
+              </Badge>
+            )}
           </div>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight">
             {requirement.title}
@@ -142,6 +151,11 @@ export function RequirementDetailPage() {
           </div>
 
           <EvidenceSection requirementId={requirement.id} />
+
+          <ResearchWorkflowPanel
+            key={requirement.id}
+            requirement={requirement}
+          />
 
           <Section title="痛点">
             {requirement.painPoints.length > 0 ? (
@@ -241,6 +255,10 @@ export function RequirementDetailPage() {
 
           <Section title="评分">
             <ScoreEditor requirement={requirement} />
+          </Section>
+
+          <Section title="机会判断">
+            <OpportunityAssessmentPanel requirement={requirement} />
           </Section>
 
           <Section title="证据置信度">

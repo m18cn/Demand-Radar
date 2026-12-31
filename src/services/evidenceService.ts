@@ -1,8 +1,10 @@
 import type {
   Evidence,
+  EvidenceLevel,
   EvidenceSourceType,
   EvidenceType,
 } from '@/types/evidence'
+import type { ResearchStage } from '@/types/research'
 import { createId, nowIso } from './requirementService'
 
 export interface EvidenceDraft {
@@ -18,6 +20,8 @@ export interface EvidenceDraft {
   painPoint?: string
   observedBehavior?: string
   evidenceType: EvidenceType
+  evidenceLevel?: EvidenceLevel
+  researchStage?: ResearchStage
   collectedAt?: string
   notes?: string
 }
@@ -39,6 +43,8 @@ export function createEvidence(input: EvidenceDraft): Evidence {
     painPoint: input.painPoint?.trim() ?? '',
     observedBehavior: input.observedBehavior?.trim() ?? '',
     evidenceType: input.evidenceType,
+    ...(input.evidenceLevel ? { evidenceLevel: input.evidenceLevel } : {}),
+    ...(input.researchStage ? { researchStage: input.researchStage } : {}),
     collectedAt: input.collectedAt ?? now,
     notes: input.notes?.trim() ?? '',
     createdAt: now,

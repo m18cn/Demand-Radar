@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { CONFIDENCE_LEVELS } from '@/types/evidence'
+import { DECISION_OUTCOMES, RESEARCH_STAGE_STATUSES } from '@/types/research'
 import {
   REQUIREMENT_STATUSES,
   SOURCE_TYPES,
@@ -12,6 +13,33 @@ const scoreSchema = z.object({
   willingnessToPay: z.number().int().min(1).max(5),
   marketDemand: z.number().int().min(1).max(5),
   feasibility: z.number().int().min(1).max(5),
+})
+
+const researchStageStateSchema = z.object({
+  status: z.enum(RESEARCH_STAGE_STATUSES),
+  notes: z.string(),
+})
+
+const researchStagesSchema = z
+  .object({
+    discovery: researchStageStateSchema.optional(),
+    users: researchStageStateSchema.optional(),
+    alternatives: researchStageStateSchema.optional(),
+    intensity: researchStageStateSchema.optional(),
+    commercial: researchStageStateSchema.optional(),
+  })
+  .partial()
+
+const researchDecisionSchema = z.object({
+  outcome: z.enum(DECISION_OUTCOMES),
+  rationale: z.string(),
+  decidedAt: z.string(),
+})
+
+const researchSchema = z.object({
+  stages: researchStagesSchema.optional(),
+  decision: researchDecisionSchema.optional(),
+  updatedAt: z.string().optional(),
 })
 
 export const requirementSchema = z.object({
@@ -42,6 +70,7 @@ export const requirementSchema = z.object({
       assessedAt: z.string(),
     })
     .optional(),
+  research: researchSchema.optional(),
 })
 
 /** 导入用：opportunityScore 可为空，由上层重算。 */
@@ -56,5 +85,17 @@ export { validateEvidence } from './evidenceSchema'
 /** 校验并规整一条需求（重新计算 opportunityScore 保证一致）。 */
 export function validateRequirement(value: unknown): Requirement | null {
   const parsed = requirementSchema.safeParse(value)
-  return parsed.success ? parsed.data : null
+  if (parsed.success) return parsed.data
+  // 研究工作流字段损坏时不丢弃整条需求，仅忽略该可选字段
+  if (
+    value &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    'research' in value
+  ) {
+    const { research: _research, ...rest } = value as Record<string, unknown>
+    const fallback = requirementSchema.safeParse(rest)
+    if (fallback.success) return fallback.data
+  }
+  return null
 }

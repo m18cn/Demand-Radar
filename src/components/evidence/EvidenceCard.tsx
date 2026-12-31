@@ -3,9 +3,12 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import {
+  EVIDENCE_LEVEL_LABELS,
   EVIDENCE_SOURCE_LABELS,
   EVIDENCE_TYPE_LABELS,
+  RESEARCH_STAGE_LABELS,
 } from '@/lib/constants'
+import { effectiveEvidenceLevel } from '@/lib/evidenceConfidence'
 import { formatDateTime } from '@/lib/format'
 import type { Evidence } from '@/types/evidence'
 
@@ -34,6 +37,10 @@ export function EvidenceCard({
           <div className="min-w-0">
             <p className="font-medium leading-snug">{evidence.title}</p>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+              <Badge>
+                {EVIDENCE_LEVEL_LABELS[effectiveEvidenceLevel(evidence)]}
+                {evidence.evidenceLevel ? '（人工）' : ''}
+              </Badge>
               <Badge variant="secondary">
                 {EVIDENCE_TYPE_LABELS[evidence.evidenceType]}
               </Badge>
@@ -42,6 +49,11 @@ export function EvidenceCard({
               </Badge>
               <span>{evidence.sourceName || '未填写来源'}</span>
               <span>· {formatDateTime(evidence.collectedAt)}</span>
+              {evidence.researchStage && (
+                <Badge variant="outline">
+                  {RESEARCH_STAGE_LABELS[evidence.researchStage]}
+                </Badge>
+              )}
               {showRequirement && (
                 <span>
                   · 关联：

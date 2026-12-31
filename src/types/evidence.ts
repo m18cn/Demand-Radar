@@ -1,3 +1,5 @@
+import type { ResearchStage } from './research'
+
 export const EVIDENCE_SOURCE_TYPES = [
   'community',
   'review',
@@ -41,11 +43,19 @@ export interface Evidence {
   painPoint: string
   observedBehavior: string
   evidenceType: EvidenceType
+  /** 人工指定的证据层级；缺失时按来源与类型自动推导 */
+  evidenceLevel?: EvidenceLevel
+  /** 证据用于回答研究工作流的哪个阶段；缺失表示未归档 */
+  researchStage?: ResearchStage
   collectedAt: string
   notes: string
   createdAt: string
   updatedAt: string
 }
+
+export const EVIDENCE_LEVELS = ['L1', 'L2', 'L3', 'L4'] as const
+
+export type EvidenceLevel = (typeof EVIDENCE_LEVELS)[number]
 
 export const CONFIDENCE_LEVELS = [
   'none',

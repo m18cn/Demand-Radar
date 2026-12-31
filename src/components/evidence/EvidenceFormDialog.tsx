@@ -41,6 +41,8 @@ export function EvidenceFormDialog({
       painPoint: values.painPoint,
       observedBehavior: values.observedBehavior,
       evidenceType: values.evidenceType,
+      evidenceLevel: values.evidenceLevel || undefined,
+      researchStage: values.researchStage || undefined,
       collectedAt: dateToIsoOrNow(values.collectedAt),
       notes: values.notes,
     }

@@ -1,6 +1,11 @@
 import { z } from 'zod'
 import { REQUIREMENT_STATUSES, SOURCE_TYPES } from '@/types/requirement'
-import { EVIDENCE_SOURCE_TYPES, EVIDENCE_TYPES } from '@/types/evidence'
+import {
+  EVIDENCE_LEVELS,
+  EVIDENCE_SOURCE_TYPES,
+  EVIDENCE_TYPES,
+} from '@/types/evidence'
+import { RESEARCH_STAGES } from '@/types/research'
 
 export const quickAddSchema = z.object({
   title: z.string().trim().min(1, '请输入需求标题'),
@@ -43,6 +48,10 @@ export const evidenceFormSchema = z.object({
   painPoint: z.string().trim(),
   observedBehavior: z.string().trim(),
   evidenceType: z.enum(EVIDENCE_TYPES),
+  /** 空字符串表示按来源与类型自动推导 */
+  evidenceLevel: z.union([z.enum(EVIDENCE_LEVELS), z.literal('')]),
+  /** 空字符串表示未归档到研究阶段 */
+  researchStage: z.union([z.enum(RESEARCH_STAGES), z.literal('')]),
   collectedAt: z.string().trim(),
   notes: z.string().trim(),
 })

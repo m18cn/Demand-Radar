@@ -1,9 +1,15 @@
 import type { RequirementStatus, ScoreKey, SourceType } from '@/types/requirement'
 import type {
   ConfidenceLevel,
+  EvidenceLevel,
   EvidenceSourceType,
   EvidenceType,
 } from '@/types/evidence'
+import type {
+  DecisionOutcome,
+  ResearchStage,
+  ResearchStageStatus,
+} from '@/types/research'
 
 export const STATUS_LABELS: Record<RequirementStatus, string> = {
   inbox: 'Inbox',
@@ -80,5 +86,48 @@ export const CONFIDENCE_LABELS: Record<ConfidenceLevel, string> = {
   sufficient: '证据较充分',
 }
 
+export const EVIDENCE_LEVEL_LABELS: Record<EvidenceLevel, string> = {
+  L1: 'L1 市场观察',
+  L2: 'L2 用户表达',
+  L3: 'L3 行为证据',
+  L4: 'L4 付费证据',
+}
+
+export const EVIDENCE_LEVEL_DESCRIPTIONS: Record<EvidenceLevel, string> = {
+  L1: '行业报告、媒体报道、公司宣传',
+  L2: '用户抱怨、求助、寻找替代品',
+  L3: '用户正在使用 Excel、人工流程或其他替代方案',
+  L4: '已经购买软件、外包服务或明确愿意付费',
+}
+
 /** 未人工确认时的展示文案 */
 export const CONFIDENCE_UNASSESSED_LABEL = '待评估'
+
+export const RESEARCH_STAGE_LABELS: Record<ResearchStage, string> = {
+  discovery: '发现需求',
+  users: '寻找真实用户',
+  alternatives: '验证现有解决方案',
+  intensity: '验证需求强度',
+  commercial: '验证商业可能性',
+}
+
+export const RESEARCH_STAGE_QUESTIONS: Record<ResearchStage, string> = {
+  discovery: '记录用户问题、市场信号和初步想法。',
+  users: '谁遇到问题？目标用户是谁、在哪些场景遇到问题？',
+  alternatives: '用户目前如何解决？使用什么工具？为什么不满意？',
+  intensity: '是否频繁发生？是否造成时间、金钱或效率损失？',
+  commercial: '是否愿意付费？现有替代方案是什么？获客成本是否可接受？',
+}
+
+export const RESEARCH_STAGE_STATUS_LABELS: Record<ResearchStageStatus, string> = {
+  todo: '未开始',
+  in_progress: '进行中',
+  done: '已完成',
+}
+
+export const DECISION_OUTCOME_LABELS: Record<DecisionOutcome, string> = {
+  continue: '继续研究',
+  mvp: '进入 MVP',
+  pause: '暂缓',
+  abandon: '放弃',
+}

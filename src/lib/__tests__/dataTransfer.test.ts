@@ -61,10 +61,10 @@ describe('parseImportedData', () => {
     expect(result.warnings).toEqual([])
   })
 
-  it('v2 导出格式完整保留证据、关联关系与原始内容', () => {
+  it('v2 导出格式完整保留证据、关联关系、证据层级与原始内容', () => {
     const payload = buildExportPayload(
       [requirement('r1'), requirement('r2')],
-      [evidence('e1', 'r1'), evidence('e2', null)],
+      [evidence('e1', 'r1'), { ...evidence('e2', null), evidenceLevel: 'L4' as const }],
     )
     const result = parseImportedData(JSON.stringify(payload))
     expect(result.ok).toBe(true)
@@ -76,6 +76,7 @@ describe('parseImportedData', () => {
     expect(result.evidences.find((e) => e.id === 'e1')?.originalContent).toBe(
       '原始内容\n第二行',
     )
+    expect(result.evidences.find((e) => e.id === 'e2')?.evidenceLevel).toBe('L4')
   })
 
   it('导入时检查 Evidence 关联关系：悬空关联转为未归类并提示', () => {

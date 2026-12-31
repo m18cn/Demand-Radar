@@ -12,9 +12,14 @@ import {
 import {
   CONFIDENCE_LABELS,
   CONFIDENCE_UNASSESSED_LABEL,
+  EVIDENCE_LEVEL_LABELS,
 } from '@/lib/constants'
 import { formatDateTime } from '@/lib/format'
-import { resolveRequirementConfidence } from '@/lib/evidenceConfidence'
+import {
+  resolveRequirementConfidence,
+  summarizeEvidenceQuality,
+} from '@/lib/evidenceConfidence'
+import { EVIDENCE_LEVELS } from '@/types/evidence'
 import { useRequirementStore } from '@/store/requirementStore'
 import {
   CONFIDENCE_LEVELS,
@@ -36,6 +41,7 @@ export function EvidenceConfidencePanel({
     (s) => s.setEvidenceConfidence,
   )
   const resolved = resolveRequirementConfidence(requirement, linkedEvidences)
+  const quality = summarizeEvidenceQuality(linkedEvidences)
   const [level, setLevel] = useState<ConfidenceLevel>(resolved.level)
   const [basis, setBasis] = useState(resolved.basis)
 
@@ -67,6 +73,34 @@ export function EvidenceConfidencePanel({
         <span className="text-muted-foreground">当前置信度</span>
         <Badge variant="outline">{displayLabel}</Badge>
       </div>
+
+      {linkedEvidences.length > 0 && (
+        <div className="space-y-1.5 rounded-md border p-2.5 text-xs">
+          <p className="font-medium">证据构成</p>
+          <div className="flex flex-wrap gap-1">
+            {EVIDENCE_LEVELS.map((level) => (
+              <Badge key={level} variant="outline">
+                {EVIDENCE_LEVEL_LABELS[level]} × {quality.byLevel[level]}
+              </Badge>
+            ))}
+          </div>
+          <p className="text-muted-foreground">
+            独立来源 {quality.independentSources} 个 · L2+ 独立来源{' '}
+            {quality.independentUserSources} 个
+          </p>
+          <p className="text-muted-foreground">
+            行为验证（L3+）：
+            {quality.behaviorEvidence > 0
+              ? `有，${quality.behaviorEvidence} 条`
+              : '无'}
+            {' · '}
+            付费信号（L4）：
+            {quality.paymentEvidence > 0
+              ? `有，${quality.paymentEvidence} 条`
+              : '无'}
+          </p>
+        </div>
+      )}
 
       <p className="text-xs leading-relaxed text-muted-foreground">
         {resolved.status === 'assessed'

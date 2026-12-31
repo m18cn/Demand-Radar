@@ -80,6 +80,12 @@ describe('normalizeData 旧数据兼容', () => {
     expect(result.unlinkedEvidences).toBe(1)
   })
 
+  it('旧证据缺少 evidenceLevel 时保留且不丢失，按自动推导处理', () => {
+    const result = normalizeData([legacyRequirement], [makeEvidence('old', 'req-old')])
+    expect(result.evidences[0].evidenceLevel).toBeUndefined()
+    expect(result.droppedEvidences).toBe(0)
+  })
+
   it('旧证据缺少可选文本字段时补空串', () => {
     const { notes: _notes, ...partial } = makeEvidence('partial', 'req-old')
     const result = normalizeData([legacyRequirement], [partial])
